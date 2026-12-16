@@ -27,7 +27,7 @@
             } catch (e) {}
         })();
     </script>
-    <link rel="stylesheet" href="css/style.css?v=11">
+    <link rel="stylesheet" href="css/style.css?v=13">
 </head>
 <body>
     <div id="app">
@@ -123,6 +123,19 @@
                 </section>
 
                 <section class="workouts-section">
+                    <div id="program-bar" class="program-bar hidden" role="button" tabindex="0">
+                        <div class="program-bar-info">
+                            <span class="program-bar-label">Treino salvo atual</span>
+                            <span class="program-bar-name" id="program-bar-name"></span>
+                            <span class="program-bar-note hidden" id="program-bar-note"></span>
+                        </div>
+                        <span class="program-bar-cta">
+                            Treinos Salvos
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="9 18 15 12 9 6"></polyline>
+                            </svg>
+                        </span>
+                    </div>
                     <div class="section-header">
                         <span class="section-title">Seus Treinos</span>
                         <div class="section-actions">
@@ -135,6 +148,14 @@
                                     <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
                                 </svg>
                                 Compartilhar
+                            </button>
+                            <button id="btn-import-workout" class="btn-add-workout" title="Importar treino por texto ou foto">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="17 8 12 3 7 8"></polyline>
+                                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                                </svg>
+                                Importar
                             </button>
                             <button id="btn-add-workout" class="btn-add-workout" title="Novo treino">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -354,6 +375,38 @@
             </div>
         </div>
 
+        <!-- TELA: TREINOS SALVOS -->
+        <div id="saved-screen" class="screen">
+            <header class="app-header">
+                <div class="app-logo">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                    </svg>
+                    <span class="app-logo-text">Treinos Salvos</span>
+                </div>
+            </header>
+
+            <div class="main-content">
+                <div id="saved-list" class="saved-list"></div>
+                <div id="saved-empty" class="empty-state hidden">
+                    <div class="empty-state-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="empty-state-title">Nenhum treino salvo</h3>
+                    <p class="empty-state-text">Crie conjuntos de treinos (ex: A ao D) e ative o que voce quer treinar.</p>
+                </div>
+                <button id="btn-new-program" class="btn-new-program" type="button">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    Novo treino salvo
+                </button>
+            </div>
+        </div>
+
         <!-- BOTTOM NAVIGATION -->
         <nav class="bottom-nav" id="bottom-nav">
             <button class="nav-item active" data-tab="main">
@@ -362,6 +415,12 @@
                     <polyline points="9 22 9 12 15 12 15 22"></polyline>
                 </svg>
                 <span>Treinos</span>
+            </button>
+            <button class="nav-item" data-tab="saved">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                </svg>
+                <span>Salvos</span>
             </button>
             <button class="nav-item" data-tab="timer">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -542,6 +601,13 @@
                         <label for="edit-workout-subtitle">Subtitulo (opcional)</label>
                         <input type="text" id="edit-workout-subtitle" placeholder="Ex: Peito e Triceps">
                     </div>
+                    <button id="btn-copy-workout" class="btn-copy-workout hidden" type="button">
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                        Salvar copia deste treino
+                    </button>
                 </div>
                 <div class="modal-footer">
                     <button id="btn-delete-workout" class="btn-delete-workout hidden">Excluir</button>
@@ -581,16 +647,159 @@
                 </div>
             </div>
         </div>
+
+        <!-- MODAL: Importar Treino (texto ou foto) -->
+        <div id="import-workout-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Importar Treino</h3>
+                    <button id="btn-close-import" class="btn-close" type="button">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div id="import-step-input">
+                        <div class="form-group">
+                            <label for="import-text">Cole a descricao do treino</label>
+                            <textarea id="import-text" rows="9" placeholder="Treino A&#10;Supino reto 4x10 60kg&#10;Rosca direta 3x12 20kg&#10;&#10;Treino B&#10;Agachamento 4x8 80kg"></textarea>
+                        </div>
+                        <div class="import-photo-row">
+                            <label for="import-photo" class="btn-secondary import-photo-label">
+                                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                                    <circle cx="12" cy="13" r="4"></circle>
+                                </svg>
+                                Enviar foto
+                            </label>
+                            <input type="file" id="import-photo" accept="image/*" hidden>
+                            <span id="import-photo-status" class="import-status"></span>
+                        </div>
+                        <div id="import-ocr-progress" class="import-progress hidden">
+                            <div class="import-progress-bar"><div class="import-progress-fill" id="import-ocr-progress-fill" style="width: 0%"></div></div>
+                            <span class="import-progress-text" id="import-ocr-progress-text">Lendo foto...</span>
+                        </div>
+                        <p class="import-hint">Formato por linha: <strong>Exercicio 4x10 60kg</strong>. Separe os treinos com "Treino A", "Treino B"... A foto e lida aqui no aparelho (1a vez precisa de internet).</p>
+                    </div>
+                    <div id="import-step-preview" class="hidden">
+                        <div id="import-preview-list" class="import-preview-list"></div>
+                        <div class="form-group import-dest-group">
+                            <label>O que fazer com os treinos?</label>
+                            <div class="import-dest-options">
+                                <label class="import-dest-option">
+                                    <input type="radio" name="import-dest" value="new" checked>
+                                    <span>Criar novos treinos <small>nada existente sera alterado</small></span>
+                                </label>
+                                <label class="import-dest-option">
+                                    <input type="radio" name="import-dest" value="replace">
+                                    <span>Substituir treinos existentes <small>apaga os atuais e deixa so os importados</small></span>
+                                </label>
+                                <label class="import-dest-option">
+                                    <input type="radio" name="import-dest" value="merge">
+                                    <span>Adicionar aos treinos existentes <small>somente os de mesmo nome</small></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button id="btn-cancel-import" class="btn-secondary">Cancelar</button>
+                    <button id="btn-import-back" class="btn-secondary hidden">Voltar</button>
+                    <button id="btn-import-parse" class="btn-primary">Interpretar</button>
+                    <button id="btn-import-confirm" class="btn-primary hidden">Importar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL: Restaurar treino do historico -->
+        <div id="restore-modal" class="modal modal-small">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Restaurar treino</h3>
+                    <button id="btn-close-restore" class="btn-close" type="button" onclick="History.hideRestoreModal()">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p id="restore-modal-message" class="restore-message"></p>
+                    <div class="form-group">
+                        <label for="restore-dest">Destino</label>
+                        <select id="restore-dest"></select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button id="btn-cancel-restore" class="btn-secondary">Cancelar</button>
+                    <button id="btn-confirm-restore" class="btn-primary">Restaurar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL: Novo/Editar Treino Salvo -->
+        <div id="program-modal" class="modal modal-small">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="program-modal-title">Novo Treino Salvo</h3>
+                    <button id="btn-close-program" class="btn-close" type="button">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="program-name">Nome</label>
+                        <input type="text" id="program-name" placeholder="Ex: Treino focado em Costas">
+                    </div>
+                    <div class="form-group">
+                        <label for="program-note">Observacao (opcional)</label>
+                        <input type="text" id="program-note" placeholder="Ex: A ao D, foco em quadriceps">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button id="btn-delete-program" class="btn-delete-workout hidden">Excluir</button>
+                    <button id="btn-cancel-program" class="btn-secondary">Cancelar</button>
+                    <button id="btn-save-program" class="btn-primary">Salvar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL: Usar treino salvo -->
+        <div id="use-program-modal" class="modal modal-small">
+            <div class="modal-content" style="text-align: center;">
+                <div class="modal-header" style="justify-content: center;">
+                    <h3>Usar este treino salvo?</h3>
+                </div>
+                <div class="modal-body">
+                    <div class="saved-use-name" id="use-program-name"></div>
+                    <div class="saved-use-note" id="use-program-note"></div>
+                    <div class="saved-use-count" id="use-program-count"></div>
+                    <div class="saved-card-chips saved-use-chips" id="use-program-chips"></div>
+                    <p class="saved-use-hint" id="use-program-hint"></p>
+                </div>
+                <div class="modal-footer">
+                    <button id="btn-cancel-use" class="btn-secondary">Cancelar</button>
+                    <button id="btn-confirm-use" class="btn-primary">Usar</button>
+                </div>
+            </div>
+        </div>
     </div>
 
-    <script src="js/storage.js?v=11"></script>
-    <script src="js/exerciseCatalog.js?v=11"></script>
-    <script src="js/bodyPaths.js?v=11"></script>
-    <script src="js/bodyMap.js?v=11"></script>
-    <script src="js/timer.js?v=11"></script>
-    <script src="js/workout.js?v=11"></script>
-    <script src="js/history.js?v=11"></script>
-    <script src="js/stats.js?v=11"></script>
-    <script src="js/app.js?v=11"></script>
+    <script src="js/storage.js?v=13"></script>
+    <script src="js/exerciseCatalog.js?v=13"></script>
+    <script src="js/bodyPaths.js?v=13"></script>
+    <script src="js/bodyMap.js?v=13"></script>
+    <script src="js/timer.js?v=13"></script>
+    <script src="js/workout.js?v=13"></script>
+    <script src="js/importWorkout.js?v=13"></script>
+    <script src="js/program.js?v=13"></script>
+    <script src="js/history.js?v=13"></script>
+    <script src="js/stats.js?v=13"></script>
+    <script src="js/app.js?v=13"></script>
 </body>
 </html>

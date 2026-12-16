@@ -13,7 +13,9 @@ const Storage = {
         REST_TIMER: 'gymtracker_rest_timer',
         THEME: 'gymtracker_theme',
         BODY_SEX: 'gymtracker_body_sex',
-        WEEK_GOAL: 'gymtracker_week_goal'
+        WEEK_GOAL: 'gymtracker_week_goal',
+        PROGRAMS: 'gymtracker_programs',
+        ACTIVE_PROGRAM: 'gymtracker_active_program'
     },
 
     get(key) {
@@ -70,12 +72,15 @@ const Storage = {
         this.set(this.KEYS.WORKOUTS, workouts);
     },
 
-    addWorkout(name, subtitle = '') {
+    addWorkout(name, subtitle = '', programId = null) {
+        // Garante migracao/stamp ANTES de ler o array (evita sobrescrever sem programId)
+        const pid = programId || this.getActiveProgram().id;
         const workouts = this.getWorkouts();
         const workout = {
             id: 'workout_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
             name,
-            subtitle
+            subtitle,
+            programId: pid
         };
         workouts.push(workout);
         this.saveWorkouts(workouts);
@@ -93,6 +98,182 @@ const Storage = {
         if (this.getCurrentWorkout() === workoutId) {
             this.clearCurrentWorkout();
         }
+    },
+
+    /* ----------------------------------------
+       PROGRAMAS (Treinos Salvos)
+       ---------------------------------------- */
+
+    ensureProgram() {
+        let programs = this.get(this.KEYS.PROGRAMS);
+        const workouts = this.getWorkouts();
+
+        // Migração: primeira execução -> um programa com todos os workouts
+        if (!Array.isArray(programs) || programs.length === 0) {
+            const program = { id: this.genId('prog'), name: 'Programa atual', note: '' };
+            programs = [program];
+            this.set(this.KEYS.PROGRAMS, programs);
+            this.saveWorkouts(workouts.map(w => ({ ...w, programId: program.id })));
+            this.set(this.KEYS.ACTIVE_PROGRAM, program.id);
+            return programs;
+        }
+
+        // Garante programa ativo valido
+        const activeId = this.get(this.KEYS.ACTIVE_PROGRAM);
+        const validActive = (activeId && programs.some(p => p.id === activeId))
+            ? activeId
+            : programs[0].id;
+        if (activeId !== validActive) this.set(this.KEYS.ACTIVE_PROGRAM, validActive);
+
+        // Garante que todo workout pertence a um programa valido
+        let dirty = false;
+        const stamped = workouts.map(w => {
+            if (w.programId && programs.some(p => p.id === w.programId)) return w;
+            dirty = true;
+            return { ...w, programId: validActive };
+        });
+        if (dirty) this.saveWorkouts(stamped);
+
+        return programs;
+    },
+
+    getPrograms() {
+        return this.ensureProgram();
+    },
+
+    savePrograms(programs) {
+        this.set(this.KEYS.PROGRAMS, programs);
+    },
+
+    getActiveProgram() {
+        const programs = this.ensureProgram();
+        const activeId = this.get(this.KEYS.ACTIVE_PROGRAM);
+        return programs.find(p => p.id === activeId) || programs[0];
+    },
+
+    setActiveProgram(programId) {
+        const programs = this.ensureProgram();
+        const program = programs.find(p => p.id === programId);
+        if (!program) return null;
+        this.set(this.KEYS.ACTIVE_PROGRAM, program.id);
+        return program;
+    },
+
+    addProgram(name, note = '') {
+        const programs = this.ensureProgram();
+        const program = { id: this.genId('prog'), name, note };
+        programs.push(program);
+        this.savePrograms(programs);
+        this.set(this.KEYS.ACTIVE_PROGRAM, program.id);
+        return program;
+    },
+
+    updateProgram(programId, updates) {
+        const programs = this.ensureProgram();
+        const index = programs.findIndex(p => p.id === programId);
+        if (index === -1) return null;
+        if (updates.name != null) programs[index].name = updates.name;
+        if (updates.note != null) programs[index].note = updates.note;
+        this.savePrograms(programs);
+        return programs[index];
+    },
+
+    deleteProgram(programId) {
+        let programs = this.ensureProgram();
+        const program = programs.find(p => p.id === programId);
+        if (!program) return false;
+        if (programs.length <= 1) return false;
+
+        this.getWorkouts()
+            .filter(w => w.programId === programId)
+            .forEach(w => this.deleteWorkout(w.id));
+
+        programs = programs.filter(p => p.id !== programId);
+        this.savePrograms(programs);
+
+        if (this.get(this.KEYS.ACTIVE_PROGRAM) === programId) {
+            this.set(this.KEYS.ACTIVE_PROGRAM, programs[0].id);
+        }
+        return true;
+    },
+
+    duplicateProgram(programId) {
+        const programs = this.ensureProgram();
+        const source = programs.find(p => p.id === programId);
+        if (!source) return null;
+
+        const copy = {
+            id: this.genId('prog'),
+            name: source.name + ' (copia)',
+            note: source.note || ''
+        };
+        programs.push(copy);
+        this.savePrograms(programs);
+
+        this.getWorkouts()
+            .filter(w => w.programId === programId)
+            .forEach(w => {
+                const workoutCopy = this.addWorkout(w.name, w.subtitle || '', copy.id);
+                const exercises = this.getExercises(w.id).map(ex => this.buildExerciseFromSnapshot(ex));
+                this.saveExercises(workoutCopy.id, exercises);
+            });
+
+        return copy;
+    },
+
+    getProgramWorkouts(programId) {
+        this.ensureProgram();
+        return this.getWorkouts().filter(w => w.programId === programId);
+    },
+
+    getActiveProgramWorkouts() {
+        const program = this.getActiveProgram();
+        return this.getWorkouts().filter(w => w.programId === program.id);
+    },
+
+    genId(prefix) {
+        return prefix + '_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5);
+    },
+
+    buildExercise(data) {
+        const exercise = {
+            id: this.genId('ex'),
+            name: data.name,
+            muscle: data.muscle || 'chest',
+            restTime: data.restTime || 90,
+            sets: []
+        };
+
+        const sets = Array.isArray(data.sets) ? data.sets : [];
+        exercise.sets = sets.map(s => ({
+            id: this.genId('set'),
+            type: s.type || 'normal',
+            targetReps: Number.isFinite(s.targetReps) ? s.targetReps : 12,
+            weight: Number.isFinite(s.weight) ? s.weight : 0,
+            completed: false,
+            completedAt: null
+        }));
+
+        return exercise;
+    },
+
+    buildExerciseFromSnapshot(ex) {
+        return this.buildExercise({
+            name: ex.name,
+            muscle: ex.muscle,
+            restTime: ex.restTime || 90,
+            sets: Array.isArray(ex.sets) ? ex.sets : []
+        });
+    },
+
+    duplicateWorkout(workoutId) {
+        const src = this.getWorkouts().find(w => w.id === workoutId);
+        if (!src) return null;
+
+        const copy = this.addWorkout(src.name + ' (cópia)', src.subtitle || '');
+        const exercises = this.getExercises(workoutId).map(ex => this.buildExerciseFromSnapshot(ex));
+        this.saveExercises(copy.id, exercises);
+        return copy;
     },
 
     getExercises(workoutId) {

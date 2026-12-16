@@ -5,6 +5,7 @@
 const History = {
     pendingDeleteId: null,
     pendingClearMode: null,
+    pendingRestoreId: null,
 
     init() {
         document.getElementById('history-filter-workout').addEventListener('change', () => {
@@ -23,6 +24,16 @@ const History = {
         });
         document.getElementById('history-confirm-modal').addEventListener('click', (e) => {
             if (e.target.id === 'history-confirm-modal') this.hideConfirmModal();
+        });
+
+        document.getElementById('btn-cancel-restore').addEventListener('click', () => {
+            this.hideRestoreModal();
+        });
+        document.getElementById('btn-confirm-restore').addEventListener('click', () => {
+            this.confirmRestore();
+        });
+        document.getElementById('restore-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'restore-modal') this.hideRestoreModal();
         });
     },
 
@@ -88,6 +99,12 @@ const History = {
                     <div class="history-item-header">
                         <span class="history-item-workout">${entry.workoutName}</span>
                         <span class="history-item-date">${dateStr}</span>
+                        <button class="btn-icon-sm history-restore-btn" onclick="History.requestRestore('${entry.id}')" title="Restaurar este treino">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="1 4 1 10 7 10"></polyline>
+                                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                            </svg>
+                        </button>
                         <button class="btn-icon-sm btn-danger-sm history-delete-btn" onclick="History.requestDelete('${entry.id}')" title="Excluir registro">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <polyline points="3 6 5 6 21 6"></polyline>
@@ -145,6 +162,40 @@ const History = {
         document.getElementById('history-confirm-title').textContent = 'Excluir registro?';
         document.getElementById('history-confirm-message').textContent = 'Esta acao nao pode ser desfeita.';
         document.getElementById('history-confirm-modal').classList.add('active');
+    },
+
+    requestRestore(id) {
+        const entry = Storage.getHistory().find(e => e.id === id);
+        if (!entry) return;
+        this.pendingRestoreId = id;
+
+        const date = this.formatDate(new Date(entry.date));
+        document.getElementById('restore-modal-message').textContent =
+            `${entry.workoutName} de ${date}. Onde voce deseja restaurar?`;
+
+        const select = document.getElementById('restore-dest');
+        select.innerHTML = '<option value="new">Criar novo treino (nao altera nada)</option>';
+        Storage.getActiveProgramWorkouts().forEach(w => {
+            select.innerHTML += `<option value="${w.id}">Substituir exercicios de ${w.name}</option>`;
+        });
+
+        document.getElementById('restore-modal').classList.add('active');
+    },
+
+    hideRestoreModal() {
+        document.getElementById('restore-modal').classList.remove('active');
+        this.pendingRestoreId = null;
+    },
+
+    confirmRestore() {
+        if (!this.pendingRestoreId) {
+            this.hideRestoreModal();
+            return;
+        }
+        const entryId = this.pendingRestoreId;
+        const dest = document.getElementById('restore-dest').value;
+        this.hideRestoreModal();
+        Workout.restoreFromHistory(entryId, dest);
     },
 
     requestClearAll() {

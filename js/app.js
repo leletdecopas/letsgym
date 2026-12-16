@@ -9,6 +9,8 @@ const App = {
     init() {
         Timer.init();
         Workout.init();
+        ImportWorkout.init();
+        Program.init();
         History.init();
         Stats.init();
         BodyMap.mount('body-map-container');
@@ -139,13 +141,14 @@ const App = {
     },
 
     async shareWorkouts() {
-        const workouts = Storage.getWorkouts();
+        const program = Storage.getActiveProgram();
+        const workouts = Storage.getActiveProgramWorkouts();
         if (workouts.length === 0) {
             this.showToast('Nenhum treino para compartilhar');
             return;
         }
 
-        const lines = ['*MEUS TREINOS*'];
+        const lines = [`*${(program.name || 'MEUS TREINOS').toUpperCase()}*`];
         workouts.forEach(workout => {
             const exercises = Storage.getExercises(workout.id);
             lines.push('');
@@ -222,6 +225,8 @@ const App = {
             History.show();
         } else if (tab === 'stats') {
             this.showScreen('stats');
+        } else if (tab === 'saved') {
+            Program.show();
         } else {
             this.showScreen('main');
         }
@@ -249,7 +254,7 @@ const App = {
         }
 
         // Update nav active state
-        if (screenName === 'main' || screenName === 'history' || screenName === 'stats') {
+        if (screenName === 'main' || screenName === 'history' || screenName === 'stats' || screenName === 'saved') {
             document.querySelectorAll('.nav-item').forEach(item => {
                 const tab = item.getAttribute('data-tab');
                 item.classList.toggle('active', tab === screenName);
@@ -264,6 +269,11 @@ const App = {
             Stats.renderStreaks();
         }
 
+        // Refresh saved programs screen
+        if (screenName === 'saved') {
+            Program.render();
+        }
+
         // Refresh history
         if (screenName === 'history') {
             History.render();
@@ -275,9 +285,44 @@ const App = {
         }
     },
 
+    renderProgramBar() {
+        const bar = document.getElementById('program-bar');
+        if (!bar) return;
+
+        const program = Storage.getActiveProgram();
+        const nameEl = document.getElementById('program-bar-name');
+        const noteEl = document.getElementById('program-bar-note');
+
+        nameEl.textContent = program.name;
+        if (program.note) {
+            noteEl.textContent = program.note;
+            noteEl.classList.remove('hidden');
+        } else {
+            noteEl.textContent = '';
+            noteEl.classList.add('hidden');
+        }
+        bar.classList.remove('hidden');
+    },
+
     renderWorkouts() {
         const container = document.getElementById('workouts-list');
-        const workouts = Storage.getWorkouts();
+        const workouts = Storage.getActiveProgramWorkouts();
+        this.renderProgramBar();
+
+        if (workouts.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-state-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6.5 6.5h11M6.5 17.5h11M4 10v4M20 10v4M6 8v8M18 8v8M2 11v2M22 11v2"></path>
+                        </svg>
+                    </div>
+                    <h3 class="empty-state-title">Nenhum treino aqui</h3>
+                    <p class="empty-state-text">Toque em Novo ou Importar para adicionar treinos a este conjunto.</p>
+                </div>
+            `;
+            return;
+        }
 
         const muscleIcons = {
             chest: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12M6 8c0 0 2-2 6-2s6 2 6 2M6 16c0 0 2 2 6 2s6-2 6-2"/></svg>',

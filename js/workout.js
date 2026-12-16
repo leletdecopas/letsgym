@@ -86,6 +86,9 @@ const Workout = {
         document.getElementById('btn-delete-workout').addEventListener('click', () => {
             this.deleteWorkout();
         });
+        document.getElementById('btn-copy-workout').addEventListener('click', () => {
+            this.copyWorkout();
+        });
 
         document.getElementById('exercise-modal').addEventListener('click', (e) => {
             if (e.target.id === 'exercise-modal') this.hideExerciseModal();
@@ -976,6 +979,7 @@ const Workout = {
         document.getElementById('edit-workout-name').value = '';
         document.getElementById('edit-workout-subtitle').value = '';
         document.getElementById('btn-delete-workout').classList.add('hidden');
+        document.getElementById('btn-copy-workout').classList.add('hidden');
         document.getElementById('edit-workout-modal').classList.add('active');
     },
 
@@ -989,6 +993,7 @@ const Workout = {
         document.getElementById('edit-workout-name').value = workout.name;
         document.getElementById('edit-workout-subtitle').value = workout.subtitle || '';
         document.getElementById('btn-delete-workout').classList.remove('hidden');
+        document.getElementById('btn-copy-workout').classList.remove('hidden');
         document.getElementById('edit-workout-modal').classList.add('active');
     },
 
@@ -1037,6 +1042,48 @@ const Workout = {
         this.hideEditWorkoutModal();
         App.renderWorkouts();
         App.showToast('Treino excluido');
+    },
+
+    copyWorkout() {
+        if (!this.editingWorkoutId) return;
+        const copy = Storage.duplicateWorkout(this.editingWorkoutId);
+        if (!copy) {
+            App.showToast('Treino nao encontrado');
+            return;
+        }
+        this.hideEditWorkoutModal();
+        App.renderWorkouts();
+        App.showToast(`Copia salva: "${copy.name}"`);
+    },
+
+    restoreFromHistory(entryId, destId) {
+        const entry = Storage.getHistory().find(e => e.id === entryId);
+        if (!entry) {
+            App.showToast('Registro nao encontrado');
+            return;
+        }
+
+        const exercises = (entry.exercises || []).map(ex => Storage.buildExerciseFromSnapshot(ex));
+        let label;
+
+        if (destId === 'new') {
+            const d = new Date(entry.date);
+            const dateStr = String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
+            label = `${entry.workoutName || 'Treino'} (${dateStr})`;
+            const created = Storage.addWorkout(label, '');
+            Storage.saveExercises(created.id, exercises);
+        } else {
+            const workout = Storage.getWorkouts().find(w => w.id === destId);
+            if (!workout) {
+                App.showToast('Treino de destino nao encontrado');
+                return;
+            }
+            label = workout.name;
+            Storage.saveExercises(destId, exercises);
+        }
+
+        App.renderWorkouts();
+        App.showToast(`Treino restaurado em "${label}"`);
     },
 
     getActiveMusclesForWeek() {

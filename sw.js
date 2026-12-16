@@ -1,4 +1,5 @@
-const CACHE_NAME = 'letsgym-v16';
+const CACHE_NAME = 'letsgym-v18';
+const RUNTIME_CACHE = 'letsgym-runtime-v1';
 const urlsToCache = [
     './',
     './index.html',
@@ -10,6 +11,8 @@ const urlsToCache = [
     './js/bodyMap.js',
     './js/timer.js',
     './js/workout.js',
+    './js/importWorkout.js',
+    './js/program.js',
     './js/history.js',
     './js/stats.js',
     './js/app.js',
@@ -20,6 +23,13 @@ const urlsToCache = [
     './icons/icon-maskable-192.png',
     './icons/icon-maskable-512.png',
     './icons/favicon-32.png'
+];
+
+const runtimeHosts = [
+    'cdn.jsdelivr.net',
+    'tessdata.projectnaptha.com',
+    'fonts.gstatic.com',
+    'fonts.googleapis.com'
 ];
 
 self.addEventListener('install', event => {
@@ -35,7 +45,7 @@ self.addEventListener('activate', event => {
         caches.keys().then(cacheNames => {
             return Promise.all(
                 cacheNames.map(cacheName => {
-                    if (cacheName !== CACHE_NAME) {
+                    if (cacheName !== CACHE_NAME && cacheName !== RUNTIME_CACHE) {
                         return caches.delete(cacheName);
                     }
                 })
@@ -46,13 +56,40 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('fetch', event => {
+    const req = event.request;
+    if (req.method !== 'GET') return;
+
+    let isRuntimeAsset = false;
+    try {
+        const url = new URL(req.url);
+        isRuntimeAsset = url.origin === self.location.origin ||
+            runtimeHosts.includes(url.hostname);
+    } catch (e) {
+        return;
+    }
+
     event.respondWith(
-        caches.match(event.request, { ignoreSearch: true })
-            .then(response => {
-                if (response) {
-                    return response;
+        caches.match(req, { ignoreSearch: true })
+            .then(cached => {
+                if (cached) {
+                    return cached;
                 }
-                return fetch(event.request);
+                return fetch(req).then(response => {
+                    if (isRuntimeAsset && response && response.ok &&
+                        (response.type === 'basic' || response.type === 'cors')) {
+                        const clone = response.clone();
+                        caches.open(RUNTIME_CACHE)
+                            .then(cache => cache.put(req, clone))
+                            .catch(() => {});
+                    }
+                    return response;
+                });
+            })
+            .catch(() => {
+                if (req.mode === 'navigate') {
+                    return caches.match('./index.html');
+                }
+                return Response.error();
             })
     );
 });

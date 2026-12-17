@@ -5,6 +5,7 @@
 const Program = {
     editingProgramId: null,
     pendingUseId: null,
+    viewingProgramId: null,
 
     init() {
         document.getElementById('program-bar').addEventListener('click', () => {
@@ -26,6 +27,17 @@ const Program = {
         document.getElementById('btn-confirm-use').addEventListener('click', () => this.confirmUse());
         document.getElementById('use-program-modal').addEventListener('click', (e) => {
             if (e.target.id === 'use-program-modal') this.hideUseModal();
+        });
+
+        document.getElementById('btn-close-view').addEventListener('click', () => this.hideViewModal());
+        document.getElementById('btn-close-view-footer').addEventListener('click', () => this.hideViewModal());
+        document.getElementById('view-program-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'view-program-modal') this.hideViewModal();
+        });
+        document.getElementById('btn-use-from-view').addEventListener('click', () => {
+            const id = this.viewingProgramId;
+            this.hideViewModal();
+            if (id) this.requestUse(id);
         });
     },
 
@@ -55,7 +67,7 @@ const Program = {
                 : '<span class="saved-chip saved-chip-empty">sem treinos</span>';
 
             return `
-                <div class="saved-card${isActive ? ' is-active' : ''}" onclick="Program.requestUse('${program.id}')">
+                <div class="saved-card${isActive ? ' is-active' : ''}" onclick="Program.viewProgram('${program.id}')">
                     <div class="saved-card-top">
                         <div class="saved-card-info">
                             <div class="saved-card-name">${this.escapeHtml(program.name)}</div>
@@ -89,6 +101,86 @@ const Program = {
                 </div>
             `;
         }).join('');
+    },
+
+    /* ----------------------------------------
+       Ver detalhes (exercicios e series)
+       ---------------------------------------- */
+
+    viewProgram(id) {
+        const program = Storage.getPrograms().find(p => p.id === id);
+        if (!program) return;
+        this.viewingProgramId = id;
+
+        document.getElementById('view-program-title').textContent = program.name;
+        const noteEl = document.getElementById('view-program-note');
+        noteEl.textContent = program.note || '';
+        noteEl.classList.toggle('hidden', !program.note);
+
+        const workouts = Storage.getProgramWorkouts(id);
+        const body = document.getElementById('view-program-body');
+
+        if (workouts.length === 0) {
+            body.innerHTML = '<div class="view-empty">Este conjunto ainda nao tem treinos.</div>';
+        } else {
+            body.innerHTML = workouts.map(w => {
+                const exercises = Storage.getExercises(w.id);
+                const totalSets = exercises.reduce((sum, ex) => sum + ((ex.sets || []).length), 0);
+
+                const exHtml = exercises.length > 0
+                    ? exercises.map(ex => `
+                        <div class="view-ex-row">
+                            <span class="view-ex-name">${this.escapeHtml(ex.name)}</span>
+                            <span class="view-ex-sets">${this.escapeHtml(this.formatSets(ex))}</span>
+                            <button class="view-ex-guide" type="button" title="Como fazer" onclick="Guide.show(this.dataset.name)" data-name="${this.escapeHtml(ex.name)}">
+                                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"></polygon>
+                                </svg>
+                            </button>
+                        </div>`).join('')
+                    : '<div class="view-ex-empty">Sem exercicios</div>';
+
+                return `
+                    <div class="view-day">
+                        <div class="view-day-header">
+                            <span class="view-day-name">${this.escapeHtml(w.name)}</span>
+                            <span class="view-day-meta">${exercises.length} exercicio${exercises.length !== 1 ? 's' : ''} &middot; ${totalSets} serie${totalSets !== 1 ? 's' : ''}</span>
+                        </div>
+                        <div class="view-day-exercises">${exHtml}</div>
+                    </div>`;
+            }).join('');
+        }
+
+        document.getElementById('view-program-modal').classList.add('active');
+    },
+
+    hideViewModal() {
+        document.getElementById('view-program-modal').classList.remove('active');
+        this.viewingProgramId = null;
+    },
+
+    formatSets(ex) {
+        const sets = Array.isArray(ex.sets) ? ex.sets : [];
+        if (sets.length === 0) return '';
+
+        const reps = sets.map(s => Number(s.targetReps));
+        const loaded = sets.map(s => Number(s.weight) || 0).filter(w => w > 0);
+        const allSame = arr => arr.every(v => v === arr[0]);
+
+        const repsStr = allSame(reps) ? String(reps[0]) : reps.join('/');
+        let weightStr = '';
+        if (loaded.length) {
+            const min = Math.min(...loaded);
+            const max = Math.max(...loaded);
+            weightStr = min === max ? ` @ ${min}kg` : ` @ ${min}-${max}kg`;
+        }
+
+        const special = [...new Set(sets.map(s => s.type || 'normal').filter(t => t !== 'normal'))];
+        const typeLabels = { warmup: 'aquec.', failure: 'falha', dropset: 'drop' };
+        const typeStr = special.length ? ` (${special.map(t => typeLabels[t] || t).join(', ')})` : '';
+
+        return `${sets.length}x${repsStr}${weightStr}${typeStr}`;
     },
 
     /* ----------------------------------------

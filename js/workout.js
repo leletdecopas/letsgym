@@ -215,6 +215,13 @@ const Workout = {
                         <span class="exercise-name">${exercise.name}</span>
                         ${this.getTrophyHTML(prInfo)}
                         <span class="exercise-muscle-tag">${this.muscleNames[exercise.muscle] || exercise.muscle}</span>
+                        <button class="exercise-guide-btn" type="button" title="Como fazer" onclick="Guide.show(this.dataset.name)" data-name="${Guide.escapeHtml(exercise.name)}">
+                            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"></polygon>
+                            </svg>
+                            <span>Como fazer</span>
+                        </button>
                     </div>
                     <div class="exercise-progress">
                         <span class="progress-text">${prInfo.completedCount}/${prInfo.totalCount}</span>

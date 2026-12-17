@@ -820,18 +820,72 @@
                 </div>
             </div>
         </div>
+
+        <!-- MODAL: Ver detalhes do treino salvo -->
+        <div id="view-program-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="view-program-heading">
+                        <h3 id="view-program-title">Treino salvo</h3>
+                        <div id="view-program-note" class="view-program-note hidden"></div>
+                    </div>
+                    <button id="btn-close-view" class="btn-close" type="button">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+                <div class="modal-body" id="view-program-body"></div>
+                <div class="modal-footer">
+                    <button id="btn-close-view-footer" class="btn-secondary">Fechar</button>
+                    <button id="btn-use-from-view" class="btn-primary">Usar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL: Como fazer (guia do exercicio) -->
+        <div id="guide-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="guide-title">Como fazer</h3>
+                    <button id="btn-close-guide" class="btn-close" type="button">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="guide-media">
+                        <div id="guide-loading" class="guide-loading hidden">Carregando animacao...</div>
+                        <img id="guide-gif" class="guide-gif hidden" alt="Demonstracao do exercicio">
+                    </div>
+                    <div id="guide-note" class="guide-note hidden"></div>
+                    <ol id="guide-steps" class="guide-steps"></ol>
+                    <a id="guide-youtube" class="guide-youtube" href="#" target="_blank" rel="noopener noreferrer">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                            <path d="M8 5v14l11-7z"></path>
+                        </svg>
+                        Ver video no YouTube
+                    </a>
+                    <p class="guide-disclaimer">Orientacao educativa: nao substitui a orientacao de um profissional. Animacoes: ExerciseGymGifsDB.</p>
+                </div>
+            </div>
+        </div>
     </div>
 
-    <script src="js/storage.js?v=14"></script>
-    <script src="js/exerciseCatalog.js?v=14"></script>
-    <script src="js/bodyPaths.js?v=14"></script>
-    <script src="js/bodyMap.js?v=14"></script>
-    <script src="js/timer.js?v=14"></script>
-    <script src="js/workout.js?v=14"></script>
-    <script src="js/importWorkout.js?v=14"></script>
-    <script src="js/program.js?v=14"></script>
-    <script src="js/history.js?v=14"></script>
-    <script src="js/stats.js?v=14"></script>
-    <script src="js/app.js?v=14"></script>
+    <script src="js/storage.js?v=15"></script>
+    <script src="js/exerciseCatalog.js?v=15"></script>
+    <script src="js/exerciseGuide.js?v=15"></script>
+    <script src="js/bodyPaths.js?v=15"></script>
+    <script src="js/bodyMap.js?v=15"></script>
+    <script src="js/timer.js?v=15"></script>
+    <script src="js/workout.js?v=15"></script>
+    <script src="js/importWorkout.js?v=15"></script>
+    <script src="js/program.js?v=15"></script>
+    <script src="js/history.js?v=15"></script>
+    <script src="js/stats.js?v=15"></script>
+    <script src="js/app.js?v=15"></script>
 </body>
 </html>

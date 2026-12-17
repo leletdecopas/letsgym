@@ -1,4 +1,4 @@
-const CACHE_NAME = 'letsgym-v18';
+const CACHE_NAME = 'letsgym-v19';
 const RUNTIME_CACHE = 'letsgym-runtime-v1';
 const urlsToCache = [
     './',

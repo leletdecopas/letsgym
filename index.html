@@ -27,7 +27,7 @@
             } catch (e) {}
         })();
     </script>
-    <link rel="stylesheet" href="css/style.css?v=13">
+    <link rel="stylesheet" href="css/style.css?v=14">
 </head>
 <body>
     <div id="app">
@@ -509,16 +509,48 @@
 
         <!-- MODAL: Finalizar Treino -->
         <div id="finish-modal" class="modal modal-small">
-            <div class="modal-content" style="text-align: center;">
+            <div class="modal-content">
                 <div class="modal-header" style="justify-content: center;">
                     <h3>Finalizar Treino?</h3>
                 </div>
                 <div class="modal-body">
                     <p id="finish-modal-message" style="color: var(--text-secondary);">Os dados serao salvos no historico.</p>
+                    <div class="form-group finish-date-group">
+                        <label for="finish-datetime">Data e hora de termino</label>
+                        <input type="datetime-local" id="finish-datetime">
+                        <span class="field-hint">Ajuste se voce esqueceu de finalizar. Nao pode ser no futuro.</span>
+                    </div>
                 </div>
                 <div class="modal-footer">
                     <button id="btn-cancel-finish" class="btn-secondary">Cancelar</button>
                     <button id="btn-confirm-finish" class="btn-primary">Finalizar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL: Editar data do registro no historico -->
+        <div id="history-date-modal" class="modal modal-small">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Editar data do treino</h3>
+                    <button id="btn-close-history-date" class="btn-close" type="button">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p id="history-date-workout" class="history-date-workout"></p>
+                    <div class="form-group">
+                        <label for="history-date-input">Data e hora</label>
+                        <input type="datetime-local" id="history-date-input">
+                        <span class="field-hint">Use a data em que voce treinou de verdade. Nao pode ser no futuro.</span>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button id="btn-cancel-history-date" class="btn-secondary">Cancelar</button>
+                    <button id="btn-save-history-date" class="btn-primary">Salvar</button>
                 </div>
             </div>
         </div>
@@ -790,16 +822,16 @@
         </div>
     </div>
 
-    <script src="js/storage.js?v=13"></script>
-    <script src="js/exerciseCatalog.js?v=13"></script>
-    <script src="js/bodyPaths.js?v=13"></script>
-    <script src="js/bodyMap.js?v=13"></script>
-    <script src="js/timer.js?v=13"></script>
-    <script src="js/workout.js?v=13"></script>
-    <script src="js/importWorkout.js?v=13"></script>
-    <script src="js/program.js?v=13"></script>
-    <script src="js/history.js?v=13"></script>
-    <script src="js/stats.js?v=13"></script>
-    <script src="js/app.js?v=13"></script>
+    <script src="js/storage.js?v=14"></script>
+    <script src="js/exerciseCatalog.js?v=14"></script>
+    <script src="js/bodyPaths.js?v=14"></script>
+    <script src="js/bodyMap.js?v=14"></script>
+    <script src="js/timer.js?v=14"></script>
+    <script src="js/workout.js?v=14"></script>
+    <script src="js/importWorkout.js?v=14"></script>
+    <script src="js/program.js?v=14"></script>
+    <script src="js/history.js?v=14"></script>
+    <script src="js/stats.js?v=14"></script>
+    <script src="js/app.js?v=14"></script>
 </body>
 </html>

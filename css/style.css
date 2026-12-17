@@ -3880,3 +3880,41 @@ button:focus-visible,
     border-radius: var(--radius);
     padding: 0.7rem 0.85rem;
 }
+
+/* ============================================
+   DATA DE TERMINO (finalizar / editar no historico)
+   ============================================ */
+.field-hint {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    margin-top: 0.4rem;
+    line-height: 1.4;
+}
+
+.finish-date-group {
+    margin-top: 1.25rem;
+    margin-bottom: 0;
+    text-align: left;
+}
+
+.history-date-workout {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 1rem;
+}
+
+.history-item-workout {
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.history-item-date,
+.history-date-btn,
+.history-restore-btn,
+.history-delete-btn {
+    flex-shrink: 0;
+}

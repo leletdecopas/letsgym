@@ -454,11 +454,22 @@ const Storage = {
         return this.get(this.KEYS.HISTORY) || [];
     },
 
-    addHistoryEntry(entry) {
+    addHistoryEntry(entry, date = null) {
         const history = this.getHistory();
         entry.id = 'hist_' + Date.now();
-        entry.date = new Date().toISOString();
+        const when = (date instanceof Date && !isNaN(date.getTime())) ? date : new Date();
+        entry.date = when.toISOString();
         history.unshift(entry);
+        this.set(this.KEYS.HISTORY, history);
+        return entry;
+    },
+
+    updateHistoryEntryDate(id, date) {
+        if (!(date instanceof Date) || isNaN(date.getTime())) return null;
+        const history = this.getHistory();
+        const entry = history.find(e => e.id === id);
+        if (!entry) return null;
+        entry.date = date.toISOString();
         this.set(this.KEYS.HISTORY, history);
         return entry;
     },
@@ -500,6 +511,20 @@ const Storage = {
             .toLowerCase()
             .trim()
             .replace(/\s+/g, ' ');
+    },
+
+    // Formata Date no valor esperado por <input type="datetime-local"> (hora local)
+    toDateTimeLocal(date) {
+        const d = (date instanceof Date && !isNaN(date.getTime())) ? date : new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    },
+
+    // Converte valor de datetime-local em Date (local) ou null se invalido
+    parseDateTimeLocal(value) {
+        if (!value) return null;
+        const d = new Date(value);
+        return isNaN(d.getTime()) ? null : d;
     },
 
     getBestWeight(exerciseName) {

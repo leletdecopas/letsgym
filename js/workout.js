@@ -883,6 +883,14 @@ const Workout = {
                 ? `Você ainda tem ${pending} series pendente${pending > 1 ? 's' : ''}, deseja finalizar mesmo assim?`
                 : 'Os dados serao salvos no historico.';
         }
+
+        const dtInput = document.getElementById('finish-datetime');
+        if (dtInput) {
+            const now = new Date();
+            dtInput.value = Storage.toDateTimeLocal(now);
+            dtInput.max = Storage.toDateTimeLocal(now);
+        }
+
         document.getElementById('finish-modal').classList.add('active');
     },
 
@@ -895,6 +903,22 @@ const Workout = {
             App.showToast('Nenhum treino em andamento');
             this.hideFinishModal();
             return;
+        }
+
+        // Data/hora escolhida pelo usuario (default: agora)
+        let finishedAt = new Date();
+        const dtInput = document.getElementById('finish-datetime');
+        if (dtInput && dtInput.value) {
+            const parsed = Storage.parseDateTimeLocal(dtInput.value);
+            if (!parsed) {
+                App.showToast('Data invalida');
+                return;
+            }
+            if (parsed.getTime() > Date.now() + 60000) {
+                App.showToast('A data de termino nao pode estar no futuro');
+                return;
+            }
+            finishedAt = parsed;
         }
 
         const exercises = Storage.getExercises(this.currentWorkoutId);
@@ -927,7 +951,7 @@ const Workout = {
             workoutName: workout.name,
             muscles: muscles,
             exercises: historyExercises
-        });
+        }, finishedAt);
 
         Storage.resetWorkoutSets(this.currentWorkoutId);
         Storage.clearCurrentWorkout();

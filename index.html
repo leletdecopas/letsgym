@@ -59,6 +59,7 @@
                     <span class="app-logo-text">LetsGym</span>
                 </div>
                 <div class="header-actions">
+                    <button class="btn-info" type="button" data-help="home" title="Ajuda" aria-label="Ajuda da tela de Treinos">i</button>
                     <button id="btn-theme-toggle" class="btn-home btn-theme-toggle" title="Alternar tema claro/escuro">
                         <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
@@ -111,6 +112,7 @@
                     <div class="section-header">
                         <span class="section-title">Musculos Treinados na Semana</span>
                         <div class="section-actions">
+                            <button class="btn-info" type="button" data-help="bodymap" title="Ajuda" aria-label="Ajuda do mapa corporal">i</button>
                             <div class="body-sex-toggle" role="group" aria-label="Corpo masculino ou feminino">
                                 <button type="button" class="body-sex-btn active" data-sex="male" title="Corpo masculino">M</button>
                                 <button type="button" class="body-sex-btn" data-sex="female" title="Corpo feminino">F</button>
@@ -139,6 +141,7 @@
                     <div class="section-header">
                         <span class="section-title">Seus Treinos</span>
                         <div class="section-actions">
+                            <button class="btn-info" type="button" data-help="workouts" title="Ajuda" aria-label="Ajuda de Seus Treinos">i</button>
                             <button id="btn-share-workouts" class="btn-add-workout" title="Compartilhar treinos">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <circle cx="18" cy="5" r="3"></circle>
@@ -225,6 +228,7 @@
                     </svg>
                     Voltar ao Treino
                 </button>
+                <button class="btn-info" type="button" data-help="timer" title="Ajuda" aria-label="Ajuda do timer">i</button>
             </header>
 
             <div class="timer-content">
@@ -285,10 +289,12 @@
                     </svg>
                     <span class="app-logo-text">Historico</span>
                 </div>
+                <button class="btn-info" type="button" data-help="history" title="Ajuda" aria-label="Ajuda do historico">i</button>
             </header>
 
             <div class="main-content">
                 <div class="history-filters">
+                    <button class="btn-info" type="button" data-help="filters" title="Ajuda" aria-label="Ajuda dos filtros do historico">i</button>
                     <select id="history-filter-workout">
                         <option value="all">Todos os treinos</option>
                     </select>
@@ -328,9 +334,16 @@
                     </svg>
                     <span class="app-logo-text">Estatisticas</span>
                 </div>
+                <button class="btn-info" type="button" data-help="stats" title="Ajuda" aria-label="Ajuda das estatisticas">i</button>
             </header>
 
             <div class="main-content">
+                <div class="section-header">
+                    <span class="section-title">Visao geral</span>
+                    <div class="section-actions">
+                        <button class="btn-info" type="button" data-help="kpis" title="Ajuda" aria-label="Ajuda dos indicadores">i</button>
+                    </div>
+                </div>
                 <div id="stats-kpis" class="exercise-stats"></div>
                 <p class="stats-note">Calorias sao apenas uma estimativa calculada pelo volume treinado (peso x repeticoes), nao um valor medido.</p>
 
@@ -384,6 +397,7 @@
                     </svg>
                     <span class="app-logo-text">Treinos Salvos</span>
                 </div>
+                <button class="btn-info" type="button" data-help="saved" title="Ajuda" aria-label="Ajuda dos treinos salvos">i</button>
             </header>
 
             <div class="main-content">
@@ -873,19 +887,38 @@
                 </div>
             </div>
         </div>
+
+        <!-- MODAL: Ajuda (botoes "i") -->
+        <div id="help-modal" class="modal modal-small">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="help-title">Ajuda</h3>
+                    <button id="btn-close-help" class="btn-close" type="button">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <ol id="help-items" class="help-items"></ol>
+                </div>
+            </div>
+        </div>
     </div>
 
-    <script src="js/storage.js?v=15"></script>
+    <script src="js/storage.js?v=16"></script>
     <script src="js/exerciseCatalog.js?v=15"></script>
-    <script src="js/exerciseGuide.js?v=15"></script>
-    <script src="js/bodyPaths.js?v=15"></script>
-    <script src="js/bodyMap.js?v=15"></script>
-    <script src="js/timer.js?v=15"></script>
-    <script src="js/workout.js?v=15"></script>
-    <script src="js/importWorkout.js?v=15"></script>
-    <script src="js/program.js?v=15"></script>
-    <script src="js/history.js?v=15"></script>
-    <script src="js/stats.js?v=15"></script>
-    <script src="js/app.js?v=15"></script>
+    <script src="js/exerciseGuide.js?v=16"></script>
+    <script src="js/help.js?v=16"></script>
+    <script src="js/bodyPaths.js?v=16"></script>
+    <script src="js/bodyMap.js?v=16"></script>
+    <script src="js/timer.js?v=16"></script>
+    <script src="js/workout.js?v=16"></script>
+    <script src="js/importWorkout.js?v=16"></script>
+    <script src="js/program.js?v=16"></script>
+    <script src="js/history.js?v=16"></script>
+    <script src="js/stats.js?v=16"></script>
+    <script src="js/app.js?v=16"></script>
 </body>
 </html>

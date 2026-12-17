@@ -12,6 +12,7 @@ const App = {
         ImportWorkout.init();
         Program.init();
         Guide.init();
+        Help.init();
         History.init();
         Stats.init();
         BodyMap.mount('body-map-container');

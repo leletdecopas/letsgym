@@ -4157,3 +4157,59 @@ button:focus-visible,
     color: var(--accent);
     background: var(--accent-soft);
 }
+
+/* Botao "i" de ajuda */
+.btn-info {
+    width: 26px;
+    height: 26px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    font-weight: 700;
+    font-style: italic;
+    font-family: Georgia, 'Times New Roman', serif;
+    line-height: 1;
+    cursor: pointer;
+    transition: var(--transition);
+    flex-shrink: 0;
+}
+
+.btn-info:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-soft);
+}
+
+.btn-info:active {
+    transform: scale(0.96);
+}
+
+/* Modal de ajuda: lista de dicas */
+.help-items {
+    margin: 0;
+    padding-left: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.help-items:empty {
+    display: none;
+}
+
+.help-items li {
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--text-secondary);
+}
+
+.help-items li::marker {
+    color: var(--accent);
+    font-weight: 700;
+}

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'letsgym-v20';
+const CACHE_NAME = 'letsgym-v21';
 const RUNTIME_CACHE = 'letsgym-runtime-v1';
 const urlsToCache = [
     './',
@@ -8,6 +8,7 @@ const urlsToCache = [
     './js/storage.js',
     './js/exerciseCatalog.js',
     './js/exerciseGuide.js',
+    './js/help.js',
     './js/bodyPaths.js',
     './js/bodyMap.js',
     './js/timer.js',
